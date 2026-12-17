@@ -3,8 +3,10 @@
 One caption-free square picture, drawn with a pure-stdlib rasterizer
 (the grader python has no third-party packages) at 2x supersampling,
 box-downscaled to 1024x1024 PNG, written to /output/entry.png.
-No text anywhere in the picture. Revision 1 (scaffold): the frantic
-twin-bell clock blasts a megaphone at a blissfully sleeping orange cat.
+No text anywhere in the picture. Revision 2 (champion): everything
+pulled inside the frame, the megaphone stops short of the cat's ear so
+the paw plugging that ear reads clearly, bell-shake arcs hug the bells,
+and a tipped water bucket on the floor shows one more failed attempt.
 """
 
 import math
@@ -166,9 +168,11 @@ def background(d):
     for x, y, r in [(792, 104, 6), (824, 196, 5), (920, 228, 6), (780, 240, 4)]:
         circ(d, x, y, r, WHITE)
     d.line([(852, 56), (852, 286)], INK, 8)
-    # floor
+    # floor + rug under the clock
     d.rect(0, 884, W, W, (52, 40, 92))
     d.line([(0, 884), (W, 884)], INK, 7)
+    ell(d, 212, 946, 196, 46, (112, 72, 150), INK, 6)
+    ell(d, 212, 946, 140, 30, (140, 96, 178))
 
 
 def bed_and_cat(d):
@@ -181,19 +185,19 @@ def bed_and_cat(d):
     # pillow under cat head
     ell(d, 700, 636, 238, 84, PILLOW, INK, 7)
     ell(d, 700, 622, 210, 66, WHITE)
-    # tail curling out from blanket
-    d.arc(952, 742, 66, 52, -80, 190, CAT, 40)
-    d.arc(952, 742, 66, 52, -80, 190, CAT_D, 12)
     # body: huge loaf under blanket edge, belly rising
     ell(d, 742, 664, 252, 138, CAT, INK, 8)
     ell(d, 742, 690, 196, 104, CAT_L)
-    for dx in (-150, -70, 20, 110):
-        d.arc(742 + dx, 596, 30, 44, 200, 340, CAT_D, 13)
     # blanket pulled over lower body
     poly(d, [(486, 736), (1016, 700), (1016, 892), (486, 892)], BLANKET)
     d.line([(486, 736), (1016, 700)], INK, 8)
     for x in range(560, 1000, 92):
         d.line([(x, 730), (x - 24, 876)], BLANKET_D, 10)
+    # tail draped over the blanket, tip twitching in its sleep
+    d.line([(876, 724), (948, 756), (966, 828)], INK, 56)
+    d.line([(876, 724), (948, 756), (966, 828)], CAT, 44)
+    for x, y in [(918, 738), (954, 782)]:
+        d.line([(x - 14, y - 16), (x + 14, y + 16)], CAT_D, 11)
     # head, big and blissful, resting left on pillow
     ell(d, 618, 540, 176, 146, CAT, INK, 8)
     # ears
@@ -219,10 +223,13 @@ def bed_and_cat(d):
         d.line([(sx, sy), (ex, ey)], INK, 5)
     ell(d, 492, 590, 34, 20, PINK)
     ell(d, 744, 590, 34, 20, PINK)
-    # one paw draped over the ear nearest the clock: plugging it
-    ell(d, 468, 486, 58, 40, CAT, INK, 7)
-    for dx in (-26, 0, 26):
-        d.line([(468 + dx, 462), (468 + dx, 486)], CAT_D, 7)
+    # one paw clamped over the ear nearest the clock: plugging it,
+    # with a pink earplug peeking out for good measure
+    circ(d, 512, 428, 17, PINK, INK, 5)
+    ell(d, 478, 470, 62, 44, CAT, INK, 8)
+    for dx in (-28, 0, 28):
+        d.line([(478 + dx, 442), (478 + dx, 470)], CAT_D, 8)
+    ell(d, 478, 486, 30, 16, CAT_L)
     # sleep bubbles rising
     for x, y, r in [(806, 420, 17), (852, 356, 25), (910, 282, 35)]:
         circ(d, x, y, r, (196, 226, 255), WHITE, 5)
@@ -230,16 +237,16 @@ def bed_and_cat(d):
 
 
 def clock(d):
-    cx, cy, r = 196, 470, 152
-    # shaking motion arcs around bells
-    for rr in (196, 232):
-        d.arc(cx, cy - 30, rr, rr, 205, 300, GOLD, 11)
-        d.arc(cx, cy - 30, rr, rr, 240, 335, GOLD, 11)
+    cx, cy, r = 216, 522, 148
+    # short shake arcs hugging each bell
+    for bx in (cx - 112, cx + 112):
+        for rr in (84, 112):
+            d.arc(bx, cy - 132, rr, rr * 0.8, 195, 345, GOLD, 10)
     # legs mid-jump, splayed
-    d.line([(cx - 74, cy + 128), (cx - 128, cy + 228)], INK, 20)
-    d.line([(cx + 74, cy + 128), (cx + 140, cy + 214)], INK, 20)
-    ell(d, cx - 140, cy + 238, 44, 20, RED, INK, 6)
-    ell(d, cx + 152, cy + 224, 44, 20, RED, INK, 6)
+    d.line([(cx - 74, cy + 124), (cx - 118, cy + 352)], INK, 20)
+    d.line([(cx + 74, cy + 124), (cx + 128, cy + 340)], INK, 20)
+    ell(d, cx - 130, cy + 364, 46, 21, RED, INK, 6)
+    ell(d, cx + 140, cy + 352, 46, 21, RED, INK, 6)
     # bells
     ell(d, cx - 118, cy - 138, 66, 48, GOLD, INK, 7)
     ell(d, cx + 118, cy - 138, 66, 48, GOLD, INK, 7)
@@ -273,20 +280,26 @@ def clock(d):
         poly(d, [(x, y - rr * 1.7), (x - rr * 0.85, y + rr * 0.4),
                  (x + rr * 0.85, y + rr * 0.4)], SWEAT)
         circ(d, x, y + rr * 0.4, rr * 0.85, SWEAT)
-    # arm with megaphone aimed at the cat
-    d.line([(cx + 132, cy + 40), (cx + 196, cy - 6)], INK, 20)
-    poly(d, [(cx + 196, cy - 44), (cx + 300, cy - 104),
-             (cx + 300, cy + 52), (cx + 196, cy + 8)], TEAL, INK, 7)
-    ell(d, cx + 300, cy - 26, 20, 78, (16, 120, 114), INK, 6)
-    # sound waves from megaphone toward cat ear
-    for rr in (56, 96, 136):
-        d.arc(cx + 306, cy - 26, rr, rr * 0.92, -52, 52, GOLD, 12)
-    # other arm banging a frying pan with a spoon
-    d.line([(cx - 132, cy + 30), (cx - 186, cy - 52)], INK, 20)
-    circ(d, cx - 196, cy - 96, 56, (90, 96, 120), INK, 7)
-    circ(d, cx - 196, cy - 96, 40, (150, 158, 182))
-    d.line([(cx - 160, cy - 140), (cx - 96, cy - 196)], (150, 158, 182), 13)
-    ell(d, cx - 88, cy - 204, 20, 13, (190, 198, 216), INK, 5)
+    # arm with megaphone aimed at the cat's plugged ear, stopping short
+    d.line([(cx + 128, cy + 30), (cx + 168, cy - 34)], INK, 20)
+    poly(d, [(cx + 162, cy - 64), (cx + 224, cy - 108),
+             (cx + 224, cy - 4), (cx + 162, cy - 20)], TEAL, INK, 7)
+    ell(d, cx + 224, cy - 56, 16, 52, (16, 120, 114), INK, 6)
+    # sound waves bouncing off the paw over the ear
+    for rr in (34, 62, 90):
+        d.arc(cx + 230, cy - 56, rr, rr * 0.9, -50, 50, GOLD, 11)
+    # other arm banging a frying pan with a spoon, inside the frame
+    d.line([(cx - 128, cy + 34), (cx - 152, cy - 40)], INK, 20)
+    circ(d, cx - 152, cy - 84, 50, (90, 96, 120), INK, 7)
+    circ(d, cx - 152, cy - 84, 35, (150, 158, 182))
+    d.line([(cx - 112, cy - 132), (cx - 56, cy - 188)], (150, 158, 182), 13)
+    ell(d, cx - 48, cy - 196, 20, 13, (190, 198, 216), INK, 5)
+    # tipped water bucket on the floor: already tried that
+    poly(d, [(330, 918), (392, 896), (404, 946), (342, 962)], TEAL, INK, 6)
+    ell(d, 398, 920, 14, 27, (16, 120, 114), INK, 5)
+    ell(d, 448, 956, 58, 13, SWEAT)
+    for x, y in [(424, 936), (462, 928), (492, 946)]:
+        circ(d, x, y, 8, SWEAT)
 
 
 def main():
